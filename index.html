@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Enchanted Spellbook</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --paper-bg: linear-gradient(180deg,#faf3df 0%,#f1e7c6 100%);
+      --ink:#2b1a12;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      height:100%; margin:0;
+      background: radial-gradient(circle at 20% 10%, #14061b 0%, #040007 45%, #000 100%);
+      font-family:"Cinzel Decorative",serif;
+      color:var(--ink);
+      cursor:none;
+    }
+    .wrap{
+      width:94vw;max-width:1100px;margin:20px auto;
+      display:flex;flex-direction:column;align-items:center;gap:12px
+    }
+    #flipbook{position:relative; z-index:10; margin:0 auto; overflow:visible}
+    .page{
+      background:var(--paper-bg);
+      border-radius:6px;
+      border:6px solid rgba(36,22,12,0.06);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 8px 28px rgba(0,0,0,0.4);
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      position:relative;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+    .rune-overlay{
+      position:absolute; inset:0; pointer-events:none;
+      background: linear-gradient(120deg, rgba(255,245,210,0.02), rgba(255,220,120,0.06) 30%, rgba(255,245,210,0.02) 60%);
+      background-size:200% 200%;
+      opacity:0; transition:opacity .25s ease;
+      z-index:2; mix-blend-mode:screen;
+    }
+    .page:hover{ box-shadow:0 0 30px rgba(255,230,150,0.14), 0 24px 64px rgba(0,0,0,0.45); }
+    .page:hover .rune-overlay{ opacity:1; }
+
+    /* default headings (top aligned) */
+    .page h3{
+      margin:0;
+      font-family:"Uncial Antiqua",cursive;
+      font-size:1.6rem;
+      text-align:center;
+      text-shadow:0 0 8px rgba(230,200,120,0.6);
+    }
+
+    /* cover + end pages: heading centered vertically */
+    .page.cover{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .spells{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .spell{
+      background:rgba(255,255,255,0.06);
+      border-radius:8px;
+      padding:10px;
+      border:1px solid rgba(200,170,100,0.10)
+    }
+
+    .controls{display:flex;gap:12px;align-items:center;justify-content:center;z-index:1200}
+    .controls button{
+      background:linear-gradient(180deg,rgba(255,245,200,0.12),rgba(255,230,150,0.06));
+      border:1px solid rgba(210,175,90,0.18);
+      color:#f6e8bc;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      font-family:'Uncial Antiqua',cursive
+    }
+    .page-info{color:#f5e6c5}
+
+    /* particles & cursor */
+    .particles{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+    .particles span{
+      position:absolute;
+      border-radius:50%;
+      background:radial-gradient(circle,#fff9df,#ffd480);
+      filter:blur(.8px);opacity:0;
+      animation:drift linear infinite
+    }
+    @keyframes drift{
+      0%{transform:translateY(110vh) scale(.5);opacity:0}
+      10%{opacity:.9}
+      100%{transform:translateY(-20vh) scale(1.1);opacity:0}
+    }
+    .magic-cursor{
+      position:fixed;width:30px;height:30px;border-radius:50%;
+      pointer-events:none;transform:translate(-50%,-50%);
+      background:radial-gradient(circle at 40% 30%, rgba(255,245,200,0.95), rgba(255,210,100,0.6) 30%);
+      box-shadow:0 0 30px 12px rgba(255,200,100,0.12);
+      mix-blend-mode:screen;z-index:1500;
+      transition:width .12s,height .12s,transform .06s
+    }
+    .magic-cursor.hover{width:48px;height:48px}
+    @media(max-width:760px){ .spells{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  <div class="magic-cursor" id="magicCursor"></div>
+
+  <div class="wrap">
+    <div id="flipbook">
+      <!-- Cover Page -->
+      <div class="page cover">
+        <div class="rune-overlay"></div>
+        <h3>The Enchanted Grimoire</h3>
+      </div>
+
+      <!-- Intro -->
+      <div class="page">
+        <div class="rune-overlay"></div>
+        <h3>Introduction</h3>
+      </div>
+
+      <!-- Firecraft -->
+      <div class="page">
+        <div class="rune-overlay"></div>
+        <h3>Ancient Firecraft</h3>
+        <div class="spells">
+          <div class="spell"><strong>Fireball</strong><div>Blazing orb of flame.</div></div>
+          <div class="spell"><strong>Ember Cloak</strong><div>Warm ember shield.</div></div>
+          <div class="spell"><strong>Phoenix Feather</strong><div>A small resurrection charm.</div></div>
+          <div class="spell"><strong>Flame Tongue</strong><div>Heat-infused weapon.</div></div>
+        </div>
+      </div>
+
+      <!-- Water -->
+      <div class="page">
+        <div class="rune-overlay"></div>
+        <h3>Waters & Tides</h3>
+        <div class="spells">
+          <div class="spell"><strong>Water Shield</strong><div>Wave barrier.</div></div>
+          <div class="spell"><strong>Tidal Pull</strong><div>Manipulate currents.</div></div>
+          <div class="spell"><strong>Misting Veil</strong><div>Fog concealment.</div></div>
+          <div class="spell"><strong>Deep Calm</strong><div>Soothing aura.</div></div>
+        </div>
+      </div>
+
+      <!-- Storm -->
+      <div class="page">
+        <div class="rune-overlay"></div>
+        <h3>Storm & Sky</h3>
+        <div class="spells">
+          <div class="spell"><strong>Lightning Bolt</strong><div>Call thunder.</div></div>
+          <div class="spell"><strong>Wind Gust</strong><div>Disorienting draft.</div></div>
+          <div class="spell"><strong>Cloudwalk</strong><div>Walk on clouds.</div></div>
+          <div class="spell"><strong>Skycall</strong><div>Summon a flock.</div></div>
+        </div>
+      </div>
+
+      <!-- Shadow -->
+      <div class="page">
+        <div class="rune-overlay"></div>
+        <h3>Shadow Lore</h3>
+        <div class="spells">
+          <div class="spell"><strong>Shadow Bind</strong><div>Obscure bonds.</div></div>
+          <div class="spell"><strong>Nightstep</strong><div>Short unseen moves.</div></div>
+          <div class="spell"><strong>Veil of Illusions</strong><div>Phantom doubles.</div></div>
+          <div class="spell"><strong>Silent Word</strong><div>Momentary silence.</div></div>
+        </div>
+      </div>
+
+      <!-- Ending -->
+      <div class="page cover">
+        <div class="rune-overlay"></div>
+        <h3>— End —</h3>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="prevBtn">⬅ Prev</button>
+      <button id="nextBtn">Next ➡</button>
+      <div class="page-info" id="pageInfo">Page —</div>
+    </div>
+  </div>
+
+  <!-- jQuery + Turn.js -->
+  <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/3/turn.min.js"></script>
+
+  <script>
+    (function($){
+      const $flip = $('#flipbook');
+      const $pages = $flip.children('.page');
+      const $pageInfo = $('#pageInfo');
+
+      function computeSizes() {
+        const maxBookWidth = Math.min(window.innerWidth * 0.92, 1000);
+        const display = (window.innerWidth < 760) ? 'single' : 'double';
+        const pageW = Math.round(display === 'double' ? maxBookWidth / 2 : maxBookWidth);
+        const pageH = Math.round(pageW * 1.25);
+        const bookW = (display === 'double') ? pageW * 2 : pageW;
+        return { display, pageW, pageH, bookW };
+      }
+
+      function applySizes(s){
+        $flip.css({ width: s.bookW + 'px', height: s.pageH + 'px' });
+        $pages.css({ width: s.pageW + 'px', height: s.pageH + 'px' });
+      }
+
+      function initFlip(){
+        const s = computeSizes();
+        applySizes(s);
+
+        if (!$flip.data('turn')) {
+          $flip.turn({
+            width: s.bookW,
+            height: s.pageH,
+            autoCenter: true,
+            display: s.display,
+            gradients: true,
+            elevation: 60,
+            duration: 700,
+            when: {
+              turned: function(e, page) {
+                $pageInfo.text('Page ' + page + ' / ' + $flip.turn('pages'));
+              }
+            }
+          });
+        } else {
+          $flip.turn('size', s.bookW, s.pageH);
+          $flip.turn('display', s.display);
+          $pageInfo.text('Page ' + $flip.turn('page') + ' / ' + $flip.turn('pages'));
+        }
+      }
+
+      $(function(){
+        initFlip();
+        $('#nextBtn').on('click', () => $flip.turn('next'));
+        $('#prevBtn').on('click', () => $flip.turn('previous'));
+        $(document).keydown(function(e){ if (e.keyCode === 37) $flip.turn('previous'); if (e.keyCode === 39) $flip.turn('next'); });
+
+        let t;
+        $(window).on('resize', function(){ clearTimeout(t); t = setTimeout(initFlip, 150); });
+
+        // cursor + particles
+        const cursor = document.getElementById('magicCursor');
+        document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top  = e.clientY + 'px'; });
+        document.addEventListener('mouseover', e => { if (e.target.closest('button') || e.target.closest('.spell')) cursor.classList.add('hover'); });
+        document.addEventListener('mouseout', e => { if (e.target.closest('button') || e.target.closest('.spell')) cursor.classList.remove('hover'); });
+
+        const particles = document.getElementById('particles');
+        for (let i=0;i<36;i++){
+          const s = document.createElement('span');
+          const size = 2 + Math.random()*5;
+          s.style.width = size + 'px';
+          s.style.height = size + 'px';
+          s.style.left = (Math.random()*100) + 'vw';
+          s.style.top  = (Math.random()*120 - 10) + 'vh';
+          s.style.animationDuration = (8 + Math.random()*8) + 's';
+          s.style.opacity = 0.6 * Math.random();
+          particles.appendChild(s);
+        }
+      });
+    })(jQuery);
+  </script>
+</body>
+</html>
